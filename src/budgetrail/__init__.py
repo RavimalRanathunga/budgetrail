@@ -2,7 +2,7 @@
 
 from budgetrail import Client, span
 
-llm = Client(project="attestly", budget_usd_per_run=0.50)
+llm = Client(project="my-app", budget_usd_per_run=0.50)
 
 with llm.run("answer-question") as run:
     with span("verifier", question_id=7):

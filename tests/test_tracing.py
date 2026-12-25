@@ -21,7 +21,7 @@ MakeClient = Callable[..., Client]
 def test_a_call_in_a_span_reads_back_with_its_parents(
     make_client: MakeClient, tmp_path: Path
 ) -> None:
-    llm = make_client(project="attestly")
+    llm = make_client(project="my-app")
     with llm.run("answer") as run, span("agent"), span("verifier", question_id=7) as inner:
         llm.messages.create(**HELLO)
     llm.close()
@@ -29,7 +29,7 @@ def test_a_call_in_a_span_reads_back_with_its_parents(
     reopened = SQLiteStore(tmp_path / "traces.db")
     saved = reopened.get_run(run.id)
     assert saved is not None and saved.ended_at is not None
-    assert (saved.project, saved.name, saved.status) == ("attestly", "answer", "ok")
+    assert (saved.project, saved.name, saved.status) == ("my-app", "answer", "ok")
     agent, verifier = reopened.list_spans(run.id)
     assert (agent.name, agent.parent_id) == ("agent", None)
     assert (verifier.name, verifier.parent_id) == ("verifier", agent.id)

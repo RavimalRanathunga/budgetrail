@@ -9,8 +9,7 @@ Budgetrail is an open-source Python toolkit that sits between an app and its mod
 - **Version:** 0.1 draft
 - **Owner:** Ravimal Ranathunga
 - **Target:** see the [milestones](https://github.com/RavimalRanathunga/budgetrail/milestones) for the schedule
-- **First users:** Lumira and Attestly, then other developers through PyPI and GitHub
-- **Head start:** the tracing and eval code written for Lumira and Attestly is pulled out into this package, so little is built from zero
+- **First users:** Python developers, through PyPI and GitHub
 
 ## Problem
 
@@ -26,16 +25,16 @@ LLM apps break without throwing errors. A reworded prompt, a new model version o
 
 ## Objectives
 
-The MVP must protect Lumira and Attestly in daily use and be easy enough that a stranger adopts it.
+The MVP must be reliable in daily use and easy enough that a stranger adopts it.
 
 | ID | Objective | Measurable target |
 | --- | --- | --- |
 | O1 | Fast adoption | From `pip install` to first trace in under 10 minutes, following the README |
 | O2 | Low overhead | Under 5 ms added latency per call at p95 (excluding the model call) |
-| O3 | Catch regressions | A seeded bad prompt in Lumira or Attestly fails CI in 100% of test runs |
-| O4 | Explain agent runs | Any Attestly answer can be opened as a step-by-step trace with tool calls, cost and latency |
+| O3 | Catch regressions | A seeded bad prompt fails CI in 100% of test runs |
+| O4 | Explain agent runs | Any traced run can be opened as a step-by-step trace with tool calls, cost and latency |
 | O5 | Control cost | Cache hits on repeated eval runs above 80%; hard budget stops a run that exceeds it |
-| O6 | Real adoption | Published on PyPI; used by both portfolio apps; 3+ outside users or 50+ GitHub stars |
+| O6 | Real adoption | Published on PyPI; 3+ outside users or 50+ GitHub stars |
 
 ## Users
 
@@ -46,7 +45,6 @@ The user is a developer shipping an LLM or agent feature in Python who wants gua
 | AI engineer (primary) | Builds RAG or agent features at a startup | Know a change didn't make things worse | Wrap the client, write eval cases, add the GitHub Action |
 | Indie developer | Solo builder of an LLM side product | Keep model spend predictable | Set budgets, turn on caching, read the cost dashboard |
 | Tech lead | Reviews AI pull requests | See the quality impact of a change in the PR | Read the score diff comment, open failing cases |
-| You (dogfooding) | Owner of Lumira and Attestly | One place for traces and evals across both apps | Everything above |
 
 ## Scope
 
@@ -140,7 +138,6 @@ The main risk is building a weaker copy of existing tools, so Budgetrail compete
 
 **Assumptions**
 
-- The tracing and eval code from Lumira and Attestly is in good enough shape to extract.
 - Target users run CI on GitHub Actions.
 
 **Open questions**
@@ -151,12 +148,11 @@ The main risk is building a weaker copy of existing tools, so Budgetrail compete
 
 ## Definition of done
 
-The MVP is done when a stranger can install it from PyPI, gate a pull request on an eval suite, and both portfolio apps depend on it.
+The MVP is done when a stranger can install it from PyPI and gate a pull request on an eval suite.
 
 - [ ] Version 0.1.0 published on PyPI; GitHub Action published
-- [ ] Lumira and Attestly import Budgetrail from PyPI, not from copied code
-- [ ] Both apps' CI fails on a seeded bad prompt and passes when it is reverted
-- [ ] An Attestly run opens in the dashboard as a run tree with per-agent cost
+- [ ] The GitHub Action fails a pull request with a seeded bad prompt, and passes when it is reverted
+- [ ] An agent run opens in the dashboard as a run tree with per-agent cost
 - [ ] Overhead benchmark under 5 ms p95, results in the README
 - [ ] README quick start tested by one person who has never seen the project
 - [ ] Docs for every scorer and one agent-eval guide

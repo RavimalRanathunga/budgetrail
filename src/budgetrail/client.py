@@ -276,7 +276,7 @@ class _BaseClient:
 class Client(_BaseClient):
     """An Anthropic client that traces every call and keeps each run within a budget.
 
-        llm = Client(project="attestly", budget_usd_per_run=0.50)
+        llm = Client(project="my-app", budget_usd_per_run=0.50)
         with llm.run("answer-question") as run:
             llm.messages.create(model="claude-opus-5-6", max_tokens=16000, messages=[...])
         print(run.cost_usd)
