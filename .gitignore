@@ -1,0 +1,11 @@
+__pycache__/
+*.egg-info/
+.venv/
+dist/
+.coverage
+.mypy_cache/
+.pytest_cache/
+.ruff_cache/
+
+# Local traces: they hold prompts and outputs
+.evalgate/
