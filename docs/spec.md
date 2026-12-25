@@ -77,6 +77,7 @@ The MVP is a Python library, a CLI, a GitHub Action and a small local dashboard.
 - Turning failed production traces into eval cases with one click
 - Online sampling: score a share of live traffic with the same scorers
 - MCP server so coding agents can query traces and eval results
+- HTTP proxy, if users need other languages or clients, on the same trace store and price table
 
 ## Functional requirements
 
@@ -140,10 +141,13 @@ The main risk is building a weaker copy of existing tools, so Budgetrail compete
 
 - Target users run CI on GitHub Actions.
 
+**Decisions**
+
+- Budgetrail wraps provider SDKs and does not proxy HTTP. Inside the app's process it knows which run and span a call belongs to, can stop a run that is over budget, and adds no server that could fail. The cost is that it supports only Python and needs an adapter per provider.
+
 **Open questions**
 
 - [ ] Is there a trademark conflict with the name Budgetrail?
-- [ ] Wrap provider SDKs, or proxy HTTP so it works with any client?
 - [ ] Where to find the first outside users: Python AI communities, Hacker News Show HN, or Reddit?
 
 ## Definition of done
