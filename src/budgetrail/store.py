@@ -14,7 +14,7 @@ from typing import Any, Literal, Protocol
 
 Status = Literal["running", "ok", "error"]
 
-DEFAULT_PATH = Path(".evalgate") / "traces.db"
+DEFAULT_PATH = Path(".budgetrail") / "traces.db"
 
 
 @dataclass(frozen=True)
@@ -84,7 +84,7 @@ Record = RunRecord | SpanRecord | CallRecord
 class Store(Protocol):
     """Keeps trace records. Saving a record whose ID exists replaces it.
 
-    Evalgate saves from one background thread and reads from the caller's threads.
+    Budgetrail saves from one background thread and reads from the caller's threads.
     """
 
     def save(self, record: Record) -> None: ...

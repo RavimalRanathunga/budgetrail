@@ -8,4 +8,4 @@ dist/
 .ruff_cache/
 
 # Local traces: they hold prompts and outputs
-.evalgate/
+.budgetrail/

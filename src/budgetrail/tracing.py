@@ -18,15 +18,15 @@ from decimal import Decimal
 from types import TracebackType
 from typing import Any, TypeVar, cast
 
-from evalgate.store import Record, RunRecord, SpanRecord, Status, Store
+from budgetrail.store import Record, RunRecord, SpanRecord, Status, Store
 
-logger = logging.getLogger("evalgate")
+logger = logging.getLogger("budgetrail")
 
 _T = TypeVar("_T")
 _F = TypeVar("_F", bound=Callable[..., Any])
 
-_current_run: ContextVar[Run | None] = ContextVar("evalgate_run", default=None)
-_current_span: ContextVar[Span | None] = ContextVar("evalgate_span", default=None)
+_current_run: ContextVar[Run | None] = ContextVar("budgetrail_run", default=None)
+_current_span: ContextVar[Span | None] = ContextVar("budgetrail_span", default=None)
 _attach_lock = threading.Lock()
 
 
@@ -74,7 +74,7 @@ class BackgroundWriter:
             with self._lock:
                 if self._thread is None or not self._thread.is_alive():
                     self._thread = threading.Thread(
-                        target=self._work, name="evalgate-writer", daemon=True
+                        target=self._work, name="budgetrail-writer", daemon=True
                     )
                     self._thread.start()
 

@@ -3,8 +3,8 @@ from pathlib import Path
 
 import pytest
 
-from evalgate import ModelPrice, PriceTable
-from evalgate.pricing import TokenUsage
+from budgetrail import ModelPrice, PriceTable
+from budgetrail.pricing import TokenUsage
 
 TABLE = PriceTable.default()
 MILLION = 1_000_000

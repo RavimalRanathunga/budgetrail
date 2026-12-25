@@ -12,8 +12,8 @@ import pytest
 from anthropic.types import Message, TextBlock
 from conftest import HELLO, MODEL, FakeAPI, reply
 
-from evalgate import AsyncClient, CallRecord, Client, PriceTable, SQLiteStore, span
-from evalgate.store import Record
+from budgetrail import AsyncClient, CallRecord, Client, PriceTable, SQLiteStore, span
+from budgetrail.store import Record
 
 HELLO_STORED = {
     "messages": HELLO["messages"],

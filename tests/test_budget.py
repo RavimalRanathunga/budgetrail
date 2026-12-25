@@ -6,8 +6,15 @@ from decimal import Decimal
 import pytest
 from conftest import HELLO, FakeAPI, reply
 
-from evalgate import BudgetExceeded, Client, ModelPrice, PriceTable, SQLiteStore, UnknownPriceError
-from evalgate.store import Record
+from budgetrail import (
+    BudgetExceeded,
+    Client,
+    ModelPrice,
+    PriceTable,
+    SQLiteStore,
+    UnknownPriceError,
+)
+from budgetrail.store import Record
 
 MakeClient = Callable[..., Client]
 UNKNOWN = {**HELLO, "model": "some-model"}

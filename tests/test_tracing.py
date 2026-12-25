@@ -12,8 +12,8 @@ from pathlib import Path
 import pytest
 from conftest import HELLO
 
-from evalgate import AsyncClient, Client, SQLiteStore, span
-from evalgate.store import DEFAULT_PATH
+from budgetrail import AsyncClient, Client, SQLiteStore, span
+from budgetrail.store import DEFAULT_PATH
 
 MakeClient = Callable[..., Client]
 
@@ -179,7 +179,7 @@ def test_traces_are_saved_when_the_program_just_ends(tmp_path: Path) -> None:
 import anthropic, httpx2, sys
 sys.path.insert(0, sys.argv[1])
 from conftest import HELLO, FakeAPI
-from evalgate import Client
+from budgetrail import Client
 llm = Client(anthropic_client=FakeAPI().sync_sdk())
 llm.messages.create(**HELLO)
 """

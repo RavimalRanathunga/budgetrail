@@ -1,5 +1,5 @@
 [project]
-name = "evalgate"
+name = "budgetrail"
 version = "0.1.0.dev0"
 description = "Trace LLM calls and agent steps, control cost, and block pull requests that lower eval scores."
 readme = "README.md"
@@ -12,17 +12,17 @@ dependencies = []
 anthropic = ["anthropic>=2,<3"]
 
 [project.urls]
-Repository = "https://github.com/RavimalRanathunga/evalgate"
+Repository = "https://github.com/RavimalRanathunga/budgetrail"
 
 [build-system]
 requires = ["uv_build>=0.13.10,<0.14"]
 build-backend = "uv_build"
 
 [dependency-groups]
-dev = ["evalgate[anthropic]", "mypy", "pytest", "pytest-cov", "ruff"]
+dev = ["budgetrail[anthropic]", "mypy", "pytest", "pytest-cov", "ruff"]
 
 [tool.uv.sources]
-evalgate = { workspace = true }
+budgetrail = { workspace = true }
 
 [tool.ruff]
 line-length = 100
@@ -42,7 +42,7 @@ addopts = "--strict-markers --strict-config"
 filterwarnings = ["error"]
 
 [tool.coverage.run]
-source = ["evalgate"]
+source = ["budgetrail"]
 branch = true
 
 [tool.coverage.report]

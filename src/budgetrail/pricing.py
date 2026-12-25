@@ -74,13 +74,13 @@ class PriceTable:
     @staticmethod
     @lru_cache(maxsize=1)
     def default() -> PriceTable:
-        """The table that ships with Evalgate."""
-        text = resources.files("evalgate").joinpath("prices.json").read_text(encoding="utf-8")
+        """The table that ships with Budgetrail."""
+        text = resources.files("budgetrail").joinpath("prices.json").read_text(encoding="utf-8")
         return _parse(text)
 
     @staticmethod
     def from_file(path: str | Path) -> PriceTable:
-        """Load a table in the format of Evalgate's own `prices.json`."""
+        """Load a table in the format of Budgetrail's own `prices.json`."""
         return _parse(Path(path).read_text(encoding="utf-8"))
 
     def with_models(self, models: Mapping[str, ModelPrice]) -> PriceTable:

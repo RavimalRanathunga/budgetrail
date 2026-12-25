@@ -14,10 +14,10 @@ from decimal import Decimal
 from types import TracebackType
 from typing import TYPE_CHECKING, Any, Literal
 
-from evalgate.errors import BudgetExceeded, UnknownPriceError
-from evalgate.pricing import PriceTable, TokenUsage
-from evalgate.store import CallRecord, SQLiteStore, Store
-from evalgate.tracing import Run, Span, Tracer, describe, locate, now
+from budgetrail.errors import BudgetExceeded, UnknownPriceError
+from budgetrail.pricing import PriceTable, TokenUsage
+from budgetrail.store import CallRecord, SQLiteStore, Store
+from budgetrail.tracing import Run, Span, Tracer, describe, locate, now
 
 if TYPE_CHECKING:
     from collections.abc import Mapping
@@ -36,7 +36,7 @@ if TYPE_CHECKING:
         timeout: float | anthropic.Timeout | None
 
 
-logger = logging.getLogger("evalgate")
+logger = logging.getLogger("budgetrail")
 
 OnOverBudget = Literal["stop", "warn"]
 
@@ -72,7 +72,7 @@ class _Recorder:
             del params[name]
         if params.get("stream"):
             raise NotImplementedError(
-                "Evalgate does not trace streamed responses yet. Leave out `stream`, or stream "
+                "Budgetrail does not trace streamed responses yet. Leave out `stream`, or stream "
                 "through the untraced client at `.anthropic`."
             )
         for name in ("messages", "system", "tools"):
@@ -368,7 +368,7 @@ def _sdk() -> Any:
         import anthropic
     except ImportError as error:
         raise ImportError(
-            "Evalgate's client needs the Anthropic SDK: install the `anthropic` extra"
+            "Budgetrail's client needs the Anthropic SDK: install the `anthropic` extra"
         ) from error
     return anthropic
 

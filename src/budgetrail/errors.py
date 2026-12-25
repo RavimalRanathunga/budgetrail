@@ -1,4 +1,4 @@
-"""Errors that Evalgate raises. Errors from the model provider pass through unchanged."""
+"""Errors that Budgetrail raises. Errors from the model provider pass through unchanged."""
 
 from __future__ import annotations
 
@@ -6,11 +6,11 @@ from decimal import Decimal
 from typing import Any
 
 
-class EvalgateError(Exception):
-    """Base class for Evalgate's own errors."""
+class BudgetrailError(Exception):
+    """Base class for Budgetrail's own errors."""
 
 
-class BudgetExceeded(EvalgateError):
+class BudgetExceeded(BudgetrailError):
     """A run has spent its budget.
 
     `response` is the reply to the call that crossed the limit, which has already been paid for.
@@ -30,5 +30,5 @@ class BudgetExceeded(EvalgateError):
         self.response = response
 
 
-class UnknownPriceError(EvalgateError):
+class UnknownPriceError(BudgetrailError):
     """A budget is set, but it cannot be enforced because a call has no known price."""

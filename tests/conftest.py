@@ -9,7 +9,7 @@ import anthropic
 import httpx2
 import pytest
 
-from evalgate import AsyncClient, Client, SQLiteStore
+from budgetrail import AsyncClient, Client, SQLiteStore
 
 MODEL = "claude-opus-5-6"
 HELLO: Any = {
