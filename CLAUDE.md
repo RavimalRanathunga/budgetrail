@@ -31,7 +31,6 @@ an unmerged branch, a pull request or an issue, remove it. Do not rewrite `main`
 Do not decide these yourself:
 - The package name on PyPI. `evalgate` belongs to another project there, so never write
   `pip install evalgate` in the docs, and do not publish.
-- The licence: MIT or Apache 2.0.
 - Anything under "Open questions" in `docs/spec.md`.
 
 ## Git workflow
