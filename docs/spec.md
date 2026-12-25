@@ -1,14 +1,14 @@
-# Evalgate MVP specification
+# Budgetrail MVP specification
 
-What the MVP is and why. How it is built is in the [system design](system-design.md). The [issues](https://github.com/RavimalRanathunga/evalgate/issues) and [milestones](https://github.com/RavimalRanathunga/evalgate/milestones) on GitHub are the roadmap.
+What the MVP is and why. How it is built is in the [system design](system-design.md). The [issues](https://github.com/RavimalRanathunga/budgetrail/issues) and [milestones](https://github.com/RavimalRanathunga/budgetrail/milestones) on GitHub are the roadmap.
 
 ## Overview
 
-Evalgate is an open-source Python toolkit that sits between an app and its model providers. It records every LLM call and agent step, controls cost, and runs eval suites in CI so a prompt or model change that lowers quality cannot merge.
+Budgetrail is an open-source Python toolkit that sits between an app and its model providers. It records every LLM call and agent step, controls cost, and runs eval suites in CI so a prompt or model change that lowers quality cannot merge.
 
 - **Version:** 0.1 draft
 - **Owner:** Ravimal Ranathunga
-- **Target:** see the [milestones](https://github.com/RavimalRanathunga/evalgate/milestones) for the schedule
+- **Target:** see the [milestones](https://github.com/RavimalRanathunga/budgetrail/milestones) for the schedule
 - **First users:** Lumira and Attestly, then other developers through PyPI and GitHub
 - **Head start:** the tracing and eval code written for Lumira and Attestly is pulled out into this package, so little is built from zero
 
@@ -41,7 +41,7 @@ The MVP must protect Lumira and Attestly in daily use and be easy enough that a 
 
 The user is a developer shipping an LLM or agent feature in Python who wants guardrails without adopting a platform.
 
-| Persona | Who | Main need | What they do in Evalgate |
+| Persona | Who | Main need | What they do in Budgetrail |
 | --- | --- | --- | --- |
 | AI engineer (primary) | Builds RAG or agent features at a startup | Know a change didn't make things worse | Wrap the client, write eval cases, add the GitHub Action |
 | Indie developer | Solo builder of an LLM side product | Keep model spend predictable | Set budgets, turn on caching, read the cost dashboard |
@@ -61,7 +61,7 @@ The MVP is a Python library, a CLI, a GitHub Action and a small local dashboard.
 - Retries with backoff, fallback to a second model, per-run and per-day budgets
 - Eval framework: datasets in JSONL, scorers (exact match, regex, JSON schema, numeric tolerance, LLM judge, custom Python)
 - Agent scorers: tool-call correctness, trajectory match, step count and cost limits
-- CLI: `evalgate run`, `evalgate compare`, `evalgate serve`
+- CLI: `budgetrail run`, `budgetrail compare`, `budgetrail serve`
 - GitHub Action that runs the suite, compares with the main branch and comments the diff on the PR
 - Dashboard (React + TypeScript) for traces, eval runs and cost
 
@@ -86,9 +86,9 @@ Must items make the MVP; Should items ship if time allows; Could items wait.
 
 | ID | Area | Requirement | Priority |
 | --- | --- | --- | --- |
-| FR-01 | Client | `evalgate.Client` wraps provider SDKs behind one call shape for chat, tool calls, structured output and images | Must |
+| FR-01 | Client | `budgetrail.Client` wraps provider SDKs behind one call shape for chat, tool calls, structured output and images | Must |
 | FR-02 | Tracing | Every call records model, prompt version, messages hash, tokens in and out, cost, latency, status and error | Must |
-| FR-03 | Spans | `with evalgate.span("verifier")` groups calls into agent steps; spans nest into a run tree | Must |
+| FR-03 | Spans | `with budgetrail.span("verifier")` groups calls into agent steps; spans nest into a run tree | Must |
 | FR-04 | Tool calls | Tool name, arguments, result size and duration are recorded inside the span | Must |
 | FR-05 | Redaction | Users can redact fields or store hashes only, per project | Should |
 | FR-06 | Storage | SQLite by default, Postgres by connection string; OpenTelemetry export optional | Must |
@@ -99,11 +99,11 @@ Must items make the MVP; Should items ship if time allows; Could items wait.
 | FR-11 | Datasets | Eval cases in JSONL: input, expected output or reference, tags | Must |
 | FR-12 | Scorers | Built-in: exact, regex, JSON schema, numeric tolerance, citation overlap, LLM judge with rubric; custom Python functions | Must |
 | FR-13 | Agent scorers | Tool-call match, trajectory match (ordered or unordered), max steps, max cost per case | Must |
-| FR-14 | Runs | `evalgate run suite.yaml` runs cases in parallel, stores results with git SHA, model and prompt versions | Must |
-| FR-15 | Compare | `evalgate compare main HEAD` shows per-metric deltas and the cases that flipped from pass to fail | Must |
+| FR-14 | Runs | `budgetrail run suite.yaml` runs cases in parallel, stores results with git SHA, model and prompt versions | Must |
+| FR-15 | Compare | `budgetrail compare main HEAD` shows per-metric deltas and the cases that flipped from pass to fail | Must |
 | FR-16 | Thresholds | Suite fails when a metric drops below an absolute floor or by more than a set delta | Must |
 | FR-17 | GitHub Action | Runs the suite, posts a PR comment with a score table and links to failing cases, sets the check status | Must |
-| FR-18 | Dashboard | `evalgate serve` opens a local UI: trace list, run tree view, eval runs, cost by model and by day | Must |
+| FR-18 | Dashboard | `budgetrail serve` opens a local UI: trace list, run tree view, eval runs, cost by model and by day | Must |
 | FR-19 | Judge calibration | Command to score the LLM judge against hand labels and report agreement | Should |
 | FR-20 | Repeat runs | Run each case N times and report pass rate and variance, for non-deterministic agents | Should |
 | FR-21 | Trace to case | Save a trace from the dashboard as a new eval case | Could |
@@ -128,7 +128,7 @@ A tool in every model call must never be the reason an app breaks.
 
 ## Risks, assumptions and open questions
 
-The main risk is building a weaker copy of existing tools, so Evalgate competes on setup time, local-first storage and agent-aware CI gates.
+The main risk is building a weaker copy of existing tools, so Budgetrail competes on setup time, local-first storage and agent-aware CI gates.
 
 | Risk | Impact | Mitigation |
 | --- | --- | --- |
@@ -145,7 +145,7 @@ The main risk is building a weaker copy of existing tools, so Evalgate competes 
 
 **Open questions**
 
-- [ ] Is the name free on PyPI and GitHub, and is there a trademark conflict?
+- [ ] Is there a trademark conflict with the name Budgetrail?
 - [ ] Wrap provider SDKs, or proxy HTTP so it works with any client?
 - [ ] Where to find the first outside users: Python AI communities, Hacker News Show HN, or Reddit?
 
@@ -154,7 +154,7 @@ The main risk is building a weaker copy of existing tools, so Evalgate competes 
 The MVP is done when a stranger can install it from PyPI, gate a pull request on an eval suite, and both portfolio apps depend on it.
 
 - [ ] Version 0.1.0 published on PyPI; GitHub Action published
-- [ ] Lumira and Attestly import Evalgate from PyPI, not from copied code
+- [ ] Lumira and Attestly import Budgetrail from PyPI, not from copied code
 - [ ] Both apps' CI fails on a seeded bad prompt and passes when it is reverted
 - [ ] An Attestly run opens in the dashboard as a run tree with per-agent cost
 - [ ] Overhead benchmark under 5 ms p95, results in the README

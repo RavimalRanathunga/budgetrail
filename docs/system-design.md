@@ -1,6 +1,6 @@
-# Evalgate system design
+# Budgetrail system design
 
-How the MVP is built. What it must do and why is in the [specification](spec.md). The [issues](https://github.com/RavimalRanathunga/evalgate/issues) and [milestones](https://github.com/RavimalRanathunga/evalgate/milestones) on GitHub are the roadmap.
+How the MVP is built. What it must do and why is in the [specification](spec.md). The [issues](https://github.com/RavimalRanathunga/budgetrail/issues) and [milestones](https://github.com/RavimalRanathunga/budgetrail/milestones) on GitHub are the roadmap.
 
 ## How it works
 
@@ -10,10 +10,10 @@ The same client and trace store serve two paths: live traffic at runtime, and ev
 flowchart TB
     subgraph runtime["At runtime"]
         app["<b>Your app</b><br/>Lumira, Attestly"]
-        client["<b>Evalgate client</b><br/>cache, budgets, retry"]
+        client["<b>Budgetrail client</b><br/>cache, budgets, retry"]
         providers["<b>Model providers</b><br/>primary + fallback"]
         store[("<b>Trace store</b><br/>SQLite or Postgres")]
-        dashboard["<b>Dashboard</b><br/>evalgate serve"]
+        dashboard["<b>Dashboard</b><br/>budgetrail serve"]
         app --> client
         client -->|"spans, cost, tokens"| store
         client --> providers
@@ -38,7 +38,7 @@ flowchart TB
 *A quality drop blocks the merge before users see it.*
 
 ```python
-from evalgate import Client, span
+from budgetrail import Client, span
 
 llm = Client(project="attestly", budget_usd_per_run=0.50, fallback=["model-b"])
 
@@ -48,7 +48,7 @@ with span("verifier", question_id=q.id):
 
 ## Agent evaluation
 
-Evalgate scores an agent on what it produced and on how it got there, because a right answer reached through 12 wasted tool calls is still a regression.
+Budgetrail scores an agent on what it produced and on how it got there, because a right answer reached through 12 wasted tool calls is still a regression.
 
 | Scorer | Checks | Example from Attestly or Lumira |
 | --- | --- | --- |
@@ -79,17 +79,17 @@ gates:
 
 ## Tech stack and packaging
 
-Evalgate ships as one Python package with optional extras; the dashboard is a prebuilt static bundle served by the CLI.
+Budgetrail ships as one Python package with optional extras; the dashboard is a prebuilt static bundle served by the CLI.
 
 | Part | Choice | Why |
 | --- | --- | --- |
 | Core library | Python 3.10+, Pydantic v2, httpx | Small dependency set; typed models |
-| Providers | Optional extras, for example `evalgate[anthropic]`, `evalgate[openai]` | Users install only what they use |
+| Providers | Optional extras, for example `budgetrail[anthropic]`, `budgetrail[openai]` | Users install only what they use |
 | Storage | SQLite via stdlib `sqlite3`; Postgres via `psycopg` extra | Works with no setup; scales to a shared DB |
 | Tracing format | OpenTelemetry GenAI semantic conventions where they fit | Traces can flow into existing observability tools |
 | CLI | Typer | Simple commands, good help text |
 | Dashboard | React + TypeScript (Vite), TanStack Table, a chart library; built into the wheel | No Node needed by users |
-| Local server | FastAPI on `evalgate serve` | Same stack as the apps |
+| Local server | FastAPI on `budgetrail serve` | Same stack as the apps |
 | CI | GitHub Action (composite) calling the CLI | Works in any Python repo |
 | Release | uv for builds, PyPI trusted publishing, semantic versioning | Standard modern Python packaging |
 | Quality | pytest, Vitest, Ruff, mypy strict | Matches the other two projects |
