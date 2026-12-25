@@ -3,6 +3,8 @@ name = "evalgate"
 version = "0.1.0.dev0"
 description = "Trace LLM calls and agent steps, control cost, and block pull requests that lower eval scores."
 readme = "README.md"
+license = "Apache-2.0"
+license-files = ["LICENSE"]
 requires-python = ">=3.10"
 dependencies = []
 
