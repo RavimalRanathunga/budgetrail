@@ -61,7 +61,7 @@ class CallRecord:
     """The model that answered, as the provider reported it."""
     prompt_version: str | None = None
     request: str | None = None
-    """The request parameters as JSON: messages, system prompt, tools and settings."""
+    """JSON with the `messages`, and every other parameter (system, tools...) under `settings`."""
     messages_hash: str | None = None
     """SHA-256 of the messages, to find calls that had the same prompt."""
     output: str | None = None

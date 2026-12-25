@@ -5,6 +5,8 @@ import sqlite3
 import subprocess
 import sys
 from collections.abc import AsyncIterator, Callable, Iterator
+from concurrent.futures import ThreadPoolExecutor
+from contextvars import copy_context
 from pathlib import Path
 
 import pytest
@@ -145,6 +147,18 @@ def test_concurrent_tasks_keep_their_own_spans(
     calls = store.list_calls(run_id)
     assert len(calls) == 10
     assert all(str(numbers[call.span_id or ""]) == call.prompt_version for call in calls)
+
+
+def test_threads_join_the_run_only_with_a_copied_context(
+    make_client: MakeClient, store: SQLiteStore
+) -> None:
+    llm = make_client()
+    with llm.run("threads") as run, ThreadPoolExecutor(1) as pool:
+        pool.submit(lambda: llm.messages.create(**HELLO)).result()
+        assert run.cost_usd == 0
+        pool.submit(copy_context().run, lambda: llm.messages.create(**HELLO)).result()
+    llm.flush()
+    assert len(store.list_calls(run.id)) == 1
 
 
 def test_an_async_generator_closed_elsewhere_does_not_raise() -> None:

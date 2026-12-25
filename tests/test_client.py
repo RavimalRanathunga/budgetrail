@@ -15,6 +15,10 @@ from conftest import HELLO, MODEL, FakeAPI, reply
 from evalgate import AsyncClient, CallRecord, Client, PriceTable, SQLiteStore, span
 from evalgate.store import Record
 
+HELLO_STORED = {
+    "messages": HELLO["messages"],
+    "settings": {"model": MODEL, "max_tokens": 100},
+}
 MakeClient = Callable[..., Client]
 MakeAsyncClient = Callable[..., AsyncClient]
 
@@ -27,7 +31,7 @@ def check_hello(response: Message, call: CallRecord) -> None:
     assert (call.status, call.error, call.stop_reason) == ("ok", None, "end_turn")
     assert (call.input_tokens, call.output_tokens) == (1000, 100)
     assert call.latency_ms > 0
-    assert call.request is not None and json.loads(call.request) == HELLO
+    assert call.request is not None and json.loads(call.request) == HELLO_STORED
     assert call.output is not None and json.loads(call.output)[0]["text"] == "Hi there"
     assert call.cost_usd == Decimal("0.006")
     assert call.price_version == PriceTable.default().version
@@ -124,6 +128,36 @@ def test_messages_from_a_generator_still_reach_the_api(
 ) -> None:
     make_client().messages.create(**{**HELLO, "messages": (m for m in HELLO["messages"])})
     assert api.requests[0]["messages"] == HELLO["messages"]
+
+
+def test_parameters_the_sdk_treats_as_unset_are_left_out(
+    make_client: MakeClient, api: FakeAPI, store: SQLiteStore
+) -> None:
+    llm = make_client()
+    with llm.run("unset") as run:
+        llm.messages.create(
+            **HELLO,
+            system=anthropic.omit,  # type: ignore[arg-type]
+            tools=anthropic.NOT_GIVEN,  # type: ignore[arg-type]
+            metadata=anthropic.omit,  # type: ignore[arg-type]
+        )
+    llm.flush()
+    assert api.requests == [HELLO]
+    [call] = store.list_calls(run.id)
+    assert call.request is not None and json.loads(call.request) == HELLO_STORED
+
+
+def test_the_same_messages_hash_the_same_as_dicts_and_sdk_objects(
+    make_client: MakeClient, store: SQLiteStore
+) -> None:
+    llm = make_client()
+    with llm.run("hashes") as run:
+        block = llm.messages.create(**HELLO).content[0]
+        for content in ([block], [{"text": "Hi there", "type": "text"}]):
+            llm.messages.create(**{**HELLO, "messages": [{"role": "user", "content": content}]})
+    llm.flush()
+    _, from_sdk, from_dict = store.list_calls(run.id)
+    assert from_sdk.messages_hash == from_dict.messages_hash
 
 
 def test_cached_tokens_are_recorded_and_priced(

@@ -67,6 +67,9 @@ class _Recorder:
         self._warned: set[str] = set()
 
     def begin(self, params: dict[str, Any], prompt_version: str | None) -> _Call:
+        unset = (_sdk().Omit, _sdk().NotGiven)
+        for name in [name for name, value in params.items() if isinstance(value, unset)]:
+            del params[name]
         if params.get("stream"):
             raise NotImplementedError(
                 "Evalgate does not trace streamed responses yet. Leave out `stream`, or stream "
@@ -79,15 +82,19 @@ class _Recorder:
         model = str(params.get("model"))
         run, span = locate(self.tracer)
         self._check_before(run, model)
+        # Copied now because callers often append to the same list of messages afterwards
         messages = _to_json(params.get("messages"))
+        settings = _to_json(
+            {k: v for k, v in params.items() if k != "messages" and k not in _NOT_STORED}
+        )
         return _Call(
             recorder=self,
             run=run,
             span=span,
             model=model,
             prompt_version=prompt_version,
-            # Copied now because callers often append to the same list of messages afterwards
-            request=_to_json({k: v for k, v in params.items() if k not in _NOT_STORED}),
+            # Joined as text so that a long prompt is turned into JSON only once
+            request=messages and settings and f'{{"messages": {messages}, "settings": {settings}}}',
             messages_hash=messages and hashlib.sha256(messages.encode()).hexdigest(),
             started_at=now(),
             clock=time.perf_counter(),
@@ -256,7 +263,8 @@ class _BaseClient:
         """Start a run: `with client.run("answer-question") as run: ...`.
 
         The budget applies to each run on its own. Calls made outside any run share one run, which
-        lasts as long as the client.
+        lasts as long as the client. That includes calls from threads you start inside the run,
+        unless you start them with `contextvars.copy_context().run`. Async tasks need nothing.
         """
         return Run(self._recorder.tracer, name)
 
@@ -382,7 +390,7 @@ def _read_usage(usage: Usage) -> TokenUsage:
 
 def _to_json(value: Any) -> str | None:
     try:
-        return json.dumps(value, default=_jsonable)
+        return json.dumps(value, default=_jsonable, sort_keys=True)
     except Exception:
         logger.exception("Could not copy a request or response for its trace")
         return None
