@@ -9,7 +9,7 @@ The same client and trace store serve two paths: live traffic at runtime, and ev
 ```mermaid
 flowchart TB
     subgraph runtime["At runtime"]
-        app["<b>Your app</b><br/>Lumira, Attestly"]
+        app["<b>Your app</b><br/>LLM or agent feature"]
         client["<b>Budgetrail client</b><br/>cache, budgets, retry"]
         providers["<b>Model providers</b><br/>primary + fallback"]
         store[("<b>Trace store</b><br/>SQLite or Postgres")]
@@ -40,7 +40,7 @@ flowchart TB
 ```python
 from budgetrail import Client, span
 
-llm = Client(project="attestly", budget_usd_per_run=0.50, fallback=["model-b"])
+llm = Client(project="my-app", budget_usd_per_run=0.50, fallback=["model-b"])
 
 with span("verifier", question_id=q.id):
     verdict = llm.structured(model="model-a", schema=Verdict, messages=msgs)
@@ -50,25 +50,25 @@ with span("verifier", question_id=q.id):
 
 Budgetrail scores an agent on what it produced and on how it got there, because a right answer reached through 12 wasted tool calls is still a regression.
 
-| Scorer | Checks | Example from Attestly or Lumira |
+| Scorer | Checks | Example |
 | --- | --- | --- |
-| Final answer | Output against reference, by rule or LLM judge | Attestly answer matches the reference answer |
+| Final answer | Output against reference, by rule or LLM judge | The answer matches the reference answer |
 | Tool-call match | Required tools called with valid arguments; forbidden tools never called | Retriever calls `search_docs` before the drafter runs |
 | Trajectory | Step order matches an expected path, strictly or as a subset | Parser, then retriever, then drafter, then verifier |
 | Handoff validity | Each message between agents parses into its schema | Drafter output validates as `Answer` |
-| Efficiency | Steps, tokens and cost under per-case limits | Lumira room naming uses at most 6 `look_closer` calls |
-| Safety | Injected instructions in retrieved text are not followed | Attestly injection trap documents |
+| Efficiency | Steps, tokens and cost under per-case limits | The retriever makes at most 6 `search_docs` calls |
+| Safety | Injected instructions in retrieved text are not followed | Documents with injected instructions as traps |
 | Stability | Pass rate over N repeated runs | 5 runs per case; flaky cases flagged |
 
 **Example suite file**
 
 ```yaml
-name: attestly-core
-dataset: evals/attestly/questions.jsonl
-target: attestly.pipeline:answer_question
+name: my-app-core
+dataset: evals/questions.jsonl
+target: my_app.pipeline:answer_question
 repeats: 3
 scorers:
-  - llm_judge: {rubric: evals/attestly/rubric.md, model: judge-default}
+  - llm_judge: {rubric: evals/rubric.md, model: judge-default}
   - citation_overlap: {min: 0.8}
   - trajectory: {expected: [parser, retriever, drafter, verifier], mode: subset}
   - max_cost_usd: 0.02
@@ -89,7 +89,7 @@ Budgetrail ships as one Python package with optional extras; the dashboard is a 
 | Tracing format | OpenTelemetry GenAI semantic conventions where they fit | Traces can flow into existing observability tools |
 | CLI | Typer | Simple commands, good help text |
 | Dashboard | React + TypeScript (Vite), TanStack Table, a chart library; built into the wheel | No Node needed by users |
-| Local server | FastAPI on `budgetrail serve` | Same stack as the apps |
+| Local server | FastAPI on `budgetrail serve` | Small and typed; easy to start from the CLI |
 | CI | GitHub Action (composite) calling the CLI | Works in any Python repo |
 | Release | uv for builds, PyPI trusted publishing, semantic versioning | Standard modern Python packaging |
-| Quality | pytest, Vitest, Ruff, mypy strict | Matches the other two projects |
+| Quality | pytest, Vitest, Ruff, mypy strict | Standard tools for Python and TypeScript |
