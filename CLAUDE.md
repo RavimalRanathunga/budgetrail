@@ -10,6 +10,7 @@ package and the import, and "Budgetrail" in text.
 
 | Where | What it is |
 |---|---|
+| `docs/status.md` | What works on `main` today, with diagrams. Start here |
 | `docs/spec.md` | What the MVP is: scope, requirements (FR and NFR), risks, open questions, definition of done |
 | `docs/system-design.md` | How it is built: architecture, agent evaluation, tech stack |
 | [Issues](https://github.com/RavimalRanathunga/budgetrail/issues) and [milestones](https://github.com/RavimalRanathunga/budgetrail/milestones) | The roadmap: what to build now, and each issue's "Done when" |
@@ -35,6 +36,13 @@ Do not decide these yourself:
 - When to publish. Never upload to PyPI unless the owner asks, and do not write `pip install budgetrail`
   in the README until the package is there.
 - Anything under "Open questions" in `docs/spec.md`.
+
+### 4. Keep `docs/status.md` true
+`docs/status.md` tells the team and newcomers what works on `main` right now.
+- If a pull request changes what `main` can do or how it works, update `docs/status.md` in that same pull
+  request, including its diagrams. Write it as it will be true once the pull request is merged.
+- Describe only what is on `main`. Plans belong in the issues and the spec.
+- Keep it to about 100 lines: replace old text instead of adding a history.
 
 ## Git workflow
 - Start each task on a new branch from `main`. Never commit to or push `main`.
